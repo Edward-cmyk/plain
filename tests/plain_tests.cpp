@@ -1937,6 +1937,32 @@ private slots:
         QVERIFY(!plain.item("pickAFile")->property("visible").toBool());
     }
 
+    // An untitled document with nothing in it has nothing to lose, even
+    // after typing and erasing, so opening a file asks nothing.
+    void anEmptyUntitledDocumentIsNotUnsaved()
+    {
+        PlainWindow plain;
+        QVERIFY(plain.load("", "root"));
+        QTRY_VERIFY(plain.sidebar()->property("treeFocused").toBool());
+        plain.key(Qt::Key_B, Qt::ControlModifier);
+        QTRY_VERIFY(plain.editorFocused());
+        plain.type("x");
+        QVERIFY(plain.doc.modified());
+        plain.key(Qt::Key_Backspace);
+        QVERIFY(!plain.doc.modified());
+        // Undo brings the text back, and with it something to lose.
+        plain.key(Qt::Key_Z, Qt::ControlModifier);
+        QVERIFY(plain.doc.modified());
+        plain.key(Qt::Key_Backspace);
+        QVERIFY(!plain.doc.modified());
+        plain.key(Qt::Key_B, Qt::ControlModifier);
+        QTRY_VERIFY(plain.sidebar()->property("treeFocused").toBool());
+        plain.key(Qt::Key_A);
+        plain.key(Qt::Key_Return);
+        QTRY_COMPARE(plain.doc.path(), plain.path("root/a.conf"));
+        QVERIFY(!plain.item("unsaved")->property("opened").toBool());
+    }
+
     void deleteAsksThenMovesToTheTrash()
     {
         PlainWindow plain;

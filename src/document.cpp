@@ -282,6 +282,11 @@ void Document::attachDocument(QTextDocument *document) {
     m_document = document;
     m_highlighter = new Highlighter(m_document, m_theme);
     connect(m_document, &QTextDocument::modificationChanged, this, &Document::modifiedChanged);
+    // An empty untitled document has nothing to save, however it got empty.
+    connect(m_document, &QTextDocument::contentsChanged, this, [this] {
+        if (m_path.isEmpty() && m_document->isEmpty() && m_document->isModified())
+            m_document->setModified(false);
+    });
 }
 
 bool Document::openUrl(const QUrl &url) {
