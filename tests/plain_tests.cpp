@@ -534,6 +534,13 @@ private slots:
         QVERIFY(doc.save());
         QCOMPARE(doc.problem(), QString("None"));
         QCOMPARE(read(dir.filePath("dotfiles/hypr/new.conf")), QByteArray("a = 1\nb = 2\n"));
+
+        // And a new file made there by Save As.
+        QVERIFY(doc.saveAsUrl(QUrl::fromLocalFile(dir.filePath("hypr/copy.conf"))));
+        append(&text, "c = 3\n");
+        QVERIFY(doc.save());
+        QCOMPARE(doc.problem(), QString("None"));
+        QCOMPARE(read(dir.filePath("dotfiles/hypr/copy.conf")), QByteArray("a = 1\nb = 2\nc = 3\n"));
     }
 
     void neverSavesOverAnUnseenVersion()
