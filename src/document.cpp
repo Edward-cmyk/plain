@@ -89,10 +89,11 @@ QString groupName(gid_t gid) {
 }
 }
 
-// `from` as it was before the move, through any links in its folder.
+// `from` as it was before the move, through any links in its folder. Not
+// cleaned lexically first, so a `..` that cleanPath() kept still fails here.
 static QString canonicalBefore(const QString &from) {
     const QFileInfo info(from);
-    const QString folder = QFileInfo(info.absolutePath()).canonicalFilePath();
+    const QString folder = QFileInfo(info.path()).canonicalFilePath();
     return folder.isEmpty() ? QString() : QDir::cleanPath(folder + "/" + info.fileName());
 }
 
