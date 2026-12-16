@@ -447,7 +447,7 @@ bool Document::load(bool reload) {
             return refuse(Problem::DeletedOnDisk);
         // A new file, created on first save. A dangling link saves to where
         // it points.
-        const QString target = canonicalNew(info.isSymLink() ? info.symLinkTarget() : m_path);
+        const QString target = currentTarget();
         if (!QFileInfo(QFileInfo(target).path()).isDir())
             return refuse(Problem::NotFound);
         m_target = target;
